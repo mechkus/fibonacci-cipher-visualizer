@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>visual showcase of Fibonacci sequence through color</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-neutral-100 text-neutral-900 font-sans flex flex-col items-center justify-center p-4 sm:p-6 antialiased selection:bg-neutral-900 selection:text-white">
+
+  <!-- Main Wireframe Container -->
+  <main class="w-full max-w-lg bg-white border-2 border-neutral-900 rounded-xl shadow-sm p-6 sm:p-10 flex flex-col items-center transition-all">
+
+    <!-- Top Title -->
+    <h1 class="text-xl sm:text-2xl font-bold text-center leading-snug tracking-tight text-neutral-900 max-w-xs sm:max-w-sm mb-6">
+      visual showcase of Fibonacci sequence through color
+    </h1>
+
+    <!-- Input Textarea -->
+    <div class="w-full max-w-sm">
+      <label for="cipherInput" class="sr-only">Input text for Fibonacci color cipher</label>
+      <textarea
+        id="cipherInput"
+        rows="4"
+        placeholder="input text ..."
+        class="w-full border-2 border-neutral-900 rounded-lg p-3.5 text-base font-medium text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20 resize-y transition-shadow"
+      ></textarea>
+    </div>
+
+    <!-- Action Button -->
+    <div class="mt-4 flex flex-col items-center">
+      <button
+        id="okBtn"
+        type="button"
+        class="px-7 py-2.5 bg-white hover:bg-neutral-900 text-neutral-900 hover:text-white active:scale-95 border-2 border-neutral-900 rounded-lg font-bold text-base tracking-wide transition-all cursor-pointer shadow-xs"
+      >
+        OK
+      </button>
+    </div>
+
+    <!-- Subtle Utility Links (Sample Input & Cipher Key Toggle) -->
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-neutral-500">
+      <button
+        id="sampleBtn"
+        type="button"
+        class="hover:text-neutral-900 underline underline-offset-2 cursor-pointer transition-colors"
+      >
+        Try sample phrase
+      </button>
+      <span aria-hidden="true">&bull;</span>
+      <button
+        id="toggleKeyBtn"
+        type="button"
+        aria-expanded="false"
+        class="hover:text-neutral-900 underline underline-offset-2 cursor-pointer transition-colors"
+      >
+        View Fibonacci cipher key
+      </button>
+    </div>
+
+    <!-- Collapsible Palindromic Fibonacci Reference Drawer -->
+    <section
+      id="cipherKeyDrawer"
+      class="hidden w-full max-w-sm mt-4 p-3.5 bg-neutral-50 border border-neutral-300 rounded-lg text-xs text-neutral-700"
+      aria-label="Palindromic Fibonacci Cipher Key"
+    >
+      <div class="flex items-center justify-between mb-2">
+        <span class="font-semibold text-neutral-900">Palindromic Fibonacci Cipher</span>
+        <span class="text-[11px] text-neutral-500">&gt;99 &rarr; hex | &le;99 &rarr; digits</span>
+      </div>
+      <div id="cipherKeyGrid" class="grid grid-cols-6 sm:grid-cols-7 gap-1.5 font-mono text-[11px]"></div>
+      <p class="mt-2.5 text-[11px] text-neutral-500 leading-relaxed">
+        Every 3 tokens form one RGB square (<span class="font-mono">R, G, B</span>). Consecutive numbers split into 3-digit chunks (capped at 255).
+      </p>
+    </section>
+
+    <!-- Status / Validation Feedback Message Box (never uses alert()) -->
+    <div
+      id="feedbackMsg"
+      role="status"
+      aria-live="polite"
+      class="hidden mt-5 w-full max-w-sm text-center text-xs font-medium text-neutral-600 bg-neutral-100 border border-neutral-300 rounded-lg px-3 py-2"
+    ></div>
+
+    <!-- Output Grid Area (hidden until okBtn is pressed) -->
+    <section
+      id="outputSection"
+      class="hidden w-full flex-col items-center mt-7 pt-6 border-t border-neutral-200"
+      aria-label="Generated Fibonacci Color Grid"
+    >
+      <!-- Dynamic Grid -->
+      <div
+        id="colorGrid"
+        class="w-full max-w-[300px] sm:max-w-[340px] border-2 border-neutral-900 rounded-md overflow-hidden bg-neutral-900 shadow-sm grid"
+      ></div>
+
+      <!-- Subtle Summary Caption -->
+      <p id="gridSummary" class="mt-3 text-xs text-neutral-500 font-medium text-center"></p>
+
+      <!-- Square Inspector (shown only on click/tap) -->
+      <div
+        id="inspectorCard"
+        class="hidden mt-4 w-full max-w-sm bg-neutral-50 border border-neutral-300 rounded-xl p-3.5 text-xs transition-all"
+      >
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-neutral-200">
+          <div class="flex items-center gap-2.5">
+            <span
+              id="inspectorSwatch"
+              class="w-7 h-7 rounded-md border border-neutral-900 shrink-0 shadow-2xs"
+            ></span>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="inspectorIndex" class="font-semibold text-neutral-900">Square #1</span>
+                <span id="inspectorHex" class="font-mono font-bold text-neutral-900">#000000</span>
+              </div>
+              <div id="inspectorRgb" class="font-mono text-[11px] text-neutral-500">rgb(0, 0, 0)</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="copyHexBtn"
+              type="button"
+              class="px-2.5 py-1.5 bg-white hover:bg-neutral-900 text-neutral-800 hover:text-white border border-neutral-300 hover:border-neutral-900 rounded-md font-medium text-[11px] transition-colors cursor-pointer"
+            >
+              Copy Hex
+            </button>
+            <button
+              id="closeInspectorBtn"
+              type="button"
+              aria-label="Close inspector"
+              title="Close inspector"
+              class="p-1.5 bg-white hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 border border-neutral-300 rounded-md transition-colors cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Channel Breakdown (R, G, B source tokens) -->
+        <div id="inspectorChannels" class="grid grid-cols-3 gap-2 font-mono text-[11px]"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. PALINDROMIC FIBONACCI CIPHER MAPPING
+    // =========================================================================
+    const FIBONACCI_MAP = {
+      a: 1,   b: 1,   c: 2,   d: 3,   e: 5,   f: 8,   g: 13,
+      h: 21,  i: 34,  j: 55,  k: 89,  l: 144, m: 233,
+      n: 233, o: 144, p: 89,  q: 55,  r: 34,  s: 21,  t: 13,
+      u: 8,   v: 5,   w: 3,   x: 2,   y: 1,   z: 1
+    };
+
+    // =========================================================================
+    // 2. TOKENIZATION & CONVERSION ENGINE
+    // =========================================================================
+    /**
+     * Converts a numeric value into a 2-digit hex byte according to the spec:
+     * - if num > 99: convert decimal num to base-16 hex (e.g., 144 -> "90", 233 -> "e9")
+     * - else: use decimal digits directly padded to 2 digits (e.g., 1 -> "01", 89 -> "89")
+     */
+    function numToCipherHexByte(num) {
+      if (num > 99) {
+        return num.toString(16).padStart(2, '0').toLowerCase();
+      }
+      return String(num).padStart(2, '0');
+    }
+
+    /**
+     * Tokenizes raw input text sequentially into cipher channel objects
+     * - letters (a-z, case-insensitive) map via FIBONACCI_MAP
+     * - consecutive digit runs are sliced into chunks of up to 3 digits left-to-right,
+     *   parsed as integers, and clamped at 255 so each chunk fits a single 2-digit hex byte
+     * - non-alphanumeric characters are ignored
+     */
+    function tokenizeInput(rawText) {
+      const tokens = [];
+      let idx = 0;
+
+      while (idx < rawText.length) {
+        const ch = rawText[idx];
+
+        if (/[a-zA-Z]/.test(ch)) {
+          const lower = ch.toLowerCase();
+          const num = FIBONACCI_MAP[lower];
+          const hexByte = numToCipherHexByte(num);
+          tokens.push({
+            source: ch,
+            type: 'letter',
+            num,
+            hexByte,
+            decimalValue: parseInt(hexByte, 16),
+            mode: num > 99 ? 'dec->hex' : 'literal',
+            padded: false
+          });
+          idx += 1;
+        } else if (/[0-9]/.test(ch)) {
+          let digitRun = '';
+          while (idx < rawText.length && /[0-9]/.test(rawText[idx])) {
+            digitRun += rawText[idx];
+            idx += 1;
+          }
+
+          // Split digit run into chunks of up to 3 digits
+          for (let offset = 0; offset < digitRun.length; offset += 3) {
+            const chunk = digitRun.slice(offset, offset + 3);
+            const rawNum = parseInt(chunk, 10);
+            const clampedNum = Math.min(255, rawNum);
+            const hexByte = numToCipherHexByte(clampedNum);
+            tokens.push({
+              source: rawNum > 255 ? `${chunk}→255` : chunk,
+              type: 'number',
+              num: clampedNum,
+              hexByte,
+              decimalValue: parseInt(hexByte, 16),
+              mode: clampedNum > 99 ? 'dec->hex' : 'literal',
+              padded: false
+            });
+          }
+        } else {
+          // Ignore whitespace, punctuation, and symbols
+          idx += 1;
+        }
+      }
+      return tokens;
+    }
+
+    /**
+     * Groups sequential tokens into squares using i (square index) and j (channel index 0..2).
+     * Pads the trailing square with "00" channels if fewer than 3 tokens remain.
+     */
+    function buildColorSquares(tokens) {
+      if (tokens.length === 0) return [];
+
+      const squares = [];
+      let i = 0;
+      let j = 0;
+
+      for (let t = 0; t < tokens.length; t++) {
+        if (j === 3) {
+          i += 1;
+          j = 0;
+        }
+
+        if (!squares[i]) {
+          squares[i] = {
+            index: i,
+            channels: []
+          };
+        }
+
+        squares[i].channels[j] = tokens[t];
+        j += 1;
+      }
+
+      // Pad the final square with "00" if incomplete
+      const lastSquare = squares[squares.length - 1];
+      while (lastSquare.channels.length < 3) {
+        lastSquare.channels.push({
+          source: 'pad',
+          type: 'pad',
+          num: 0,
+          hexByte: '00',
+          decimalValue: 0,
+          mode: 'padded',
+          padded: true
+        });
+      }
+
+      // Compute final #RRGGBB hex and rgb(R, G, B) strings
+      return squares.map((sq) => {
+        const [r, g, b] = sq.channels;
+        const hex = `#${r.hexByte}${g.hexByte}${b.hexByte}`.toUpperCase();
+        const rgb = `rgb(${r.decimalValue}, ${g.decimalValue}, ${b.decimalValue})`;
+        return {
+          ...sq,
+          hex,
+          rgb
+        };
+      });
+    }
+
+    // =========================================================================
+    // 3. DOM REFERENCES & UI RENDERING
+    // =========================================================================
+    const cipherInput = document.getElementById('cipherInput');
+    const okBtn = document.getElementById('okBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+    const cipherKeyDrawer = document.getElementById('cipherKeyDrawer');
+    const cipherKeyGrid = document.getElementById('cipherKeyGrid');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+    const outputSection = document.getElementById('outputSection');
+    const colorGrid = document.getElementById('colorGrid');
+    const gridSummary = document.getElementById('gridSummary');
+
+    // Inspector references
+    const inspectorCard = document.getElementById('inspectorCard');
+    const inspectorSwatch = document.getElementById('inspectorSwatch');
+    const inspectorIndex = document.getElementById('inspectorIndex');
+    const inspectorHex = document.getElementById('inspectorHex');
+    const inspectorRgb = document.getElementById('inspectorRgb');
+    const inspectorChannels = document.getElementById('inspectorChannels');
+    const copyHexBtn = document.getElementById('copyHexBtn');
+    const closeInspectorBtn = document.getElementById('closeInspectorBtn');
+
+    let currentSquares = [];
+    let selectedSquareIndex = null;
+
+    // Populate the collapsible Fibonacci cipher reference key
+    function initCipherKeyDrawer() {
+      cipherKeyGrid.innerHTML = '';
+      Object.entries(FIBONACCI_MAP).forEach(([letter, val]) => {
+        const badge = document.createElement('div');
+        badge.className =
+          'flex items-center justify-between px-1.5 py-1 bg-white border border-neutral-200 rounded text-neutral-800';
+        badge.innerHTML = `<span class="font-bold uppercase">${letter}</span><span class="text-neutral-500">${val}</span>`;
+        cipherKeyGrid.appendChild(badge);
+      });
+    }
+
+    // Displays non-blocking status feedback below the button
+    function showFeedback(message) {
+      feedbackMsg.textContent = message;
+      feedbackMsg.classList.remove('hidden');
+    }
+
+    function hideFeedback() {
+      feedbackMsg.classList.add('hidden');
+      feedbackMsg.textContent = '';
+    }
+
+    // Closes the inspector and clears active square selection rings
+    function closeInspector() {
+      selectedSquareIndex = null;
+      inspectorCard.classList.add('hidden');
+      Array.from(colorGrid.children).forEach((el) => {
+        el.classList.remove('ring-2', 'ring-inset', 'ring-white', 'outline', 'outline-2', 'outline-neutral-900', 'z-10');
+        el.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    // Updates the inspector pill for a given square on click/tap (toggles off if already selected)
+    function inspectSquare(squareIndex) {
+      if (selectedSquareIndex === squareIndex && !inspectorCard.classList.contains('hidden')) {
+        closeInspector();
+        return;
+      }
+
+      const sq = currentSquares[squareIndex];
+      if (!sq) return;
+
+      selectedSquareIndex = squareIndex;
+
+      // Highlight active square border clearly
+      Array.from(colorGrid.children).forEach((el, idx) => {
+        if (idx === squareIndex) {
+          el.classList.add('ring-2', 'ring-inset', 'ring-white', 'outline', 'outline-2', 'outline-neutral-900', 'z-10');
+          el.setAttribute('aria-pressed', 'true');
+        } else {
+          el.classList.remove('ring-2', 'ring-inset', 'ring-white', 'outline', 'outline-2', 'outline-neutral-900', 'z-10');
+          el.setAttribute('aria-pressed', 'false');
+        }
+      });
+
+      inspectorSwatch.style.backgroundColor = sq.hex;
+      inspectorIndex.textContent = `Square #${squareIndex + 1}`;
+      inspectorHex.textContent = sq.hex;
+      inspectorRgb.textContent = sq.rgb;
+
+      const channelLabels = ['R', 'G', 'B'];
+      inspectorChannels.innerHTML = sq.channels
+        .map((ch, idx) => {
+          const sourceDisplay = ch.padded ? 'pad' : `'${ch.source}'`;
+          const ruleNote = ch.padded
+            ? '00'
+            : ch.num > 99
+            ? `${ch.num}→${ch.hexByte}`
+            : `${ch.num}→${ch.hexByte}`;
+          return `
+            <div class="bg-white border border-neutral-200 rounded-lg p-2 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between text-[10px] text-neutral-400">
+                <span class="font-bold text-neutral-700">${channelLabels[idx]}</span>
+                <span>${sourceDisplay}</span>
+              </div>
+              <div class="font-bold text-neutral-900 uppercase">${ch.hexByte}</div>
+              <div class="text-[10px] text-neutral-500 truncate">${ruleNote}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      inspectorCard.classList.remove('hidden');
+    }
+
+    // Renders the color grid dynamically
+    function renderColorGrid(squares) {
+      currentSquares = squares;
+      colorGrid.innerHTML = '';
+      closeInspector();
+
+      if (squares.length === 0) {
+        outputSection.classList.add('hidden');
+        outputSection.classList.remove('flex');
+        showFeedback('Enter at least one letter (A–Z) or number (0–9) to generate colors.');
+        return;
+      }
+
+      hideFeedback();
+
+      // Calculate columns so squares form a square or rectangle
+      const cols = Math.ceil(Math.sqrt(squares.length));
+      colorGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+
+      squares.forEach((sq, idx) => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.style.backgroundColor = sq.hex;
+        cell.setAttribute('aria-label', `Inspect Square ${idx + 1}`);
+        cell.setAttribute('aria-pressed', 'false');
+        cell.className =
+          'aspect-square w-full border border-neutral-900/25 focus:outline-none transition-transform duration-150 active:scale-95 cursor-pointer';
+
+        // Trigger inspection only on click or tap
+        cell.addEventListener('click', () => inspectSquare(idx));
+
+        colorGrid.appendChild(cell);
+      });
+
+      const rows = Math.ceil(squares.length / cols);
+      gridSummary.textContent = `${squares.length} color ${squares.length === 1 ? 'square' : 'squares'} (${cols}×${rows} grid) • Click or tap any square to inspect`;
+
+      outputSection.classList.remove('hidden');
+      outputSection.classList.add('flex');
+    }
+
+    // Main processing trigger
+    function handleGenerate() {
+      try {
+        const rawText = cipherInput.value;
+        const tokens = tokenizeInput(rawText);
+        const squares = buildColorSquares(tokens);
+        renderColorGrid(squares);
+      } catch (err) {
+        console.error('Error generating Fibonacci colors:', err);
+        showFeedback('Something went wrong while converting your input.');
+      }
+    }
+
+    // =========================================================================
+    // 4. EVENT LISTENERS
+    // =========================================================================
+    okBtn.addEventListener('click', handleGenerate);
+
+    // Allow ctrl/cmd + enter in textarea to submit quickly
+    cipherInput.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleGenerate();
+      }
+    });
+
+    // Sample phrase
+    sampleBtn.addEventListener('click', () => {
+      cipherInput.value = 'Fibonacci 144 233 golden ratio';
+      handleGenerate();
+    });
+
+    // Toggle Fibonacci cipher key reference drawer
+    toggleKeyBtn.addEventListener('click', () => {
+      const isHidden = cipherKeyDrawer.classList.toggle('hidden');
+      toggleKeyBtn.setAttribute('aria-expanded', String(!isHidden));
+      toggleKeyBtn.textContent = isHidden ? 'View Fibonacci cipher key' : 'Hide Fibonacci cipher key';
+    });
+
+    // Copy hex code using fallback-safe execCommand('copy')
+    copyHexBtn.addEventListener('click', () => {
+      if (selectedSquareIndex === null) return;
+      const sq = currentSquares[selectedSquareIndex];
+      if (!sq) return;
+
+      const tempInput = document.createElement('input');
+      tempInput.value = sq.hex;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'absolute';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+
+      try {
+        document.execCommand('copy');
+        const originalText = copyHexBtn.textContent;
+        copyHexBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyHexBtn.textContent = originalText;
+        }, 1400);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      } finally {
+        document.body.removeChild(tempInput);
+      }
+    });
+
+    closeInspectorBtn.addEventListener('click', closeInspector);
+
+    // Initialize reference key on load
+    initCipherKeyDrawer();
+  </script>
+</body>
+</html>
