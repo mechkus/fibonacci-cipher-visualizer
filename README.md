@@ -1,6 +1,8 @@
 # fibonacci-cipher-visualizer
 Visualizer of the Fibonacci sequence when palindromically mapped to the alphabet and converted to RGB/hexadecimal
 
+[Open Interactive Demo](https://mechkus.github.io/fibonacci-cipher-visualizer/fib_visualizer.html)
+
 ---
 
 The Fibonacci Cipher Visualizer is an interactive application that translates arbitrary text and numbers into a structured grid of RGB color tiles using a custom palindromic Fibonacci cipher. Designed around a clean, minimalist interface, this visualizer is a useful tool to inspect the exact mathematical mapping behind every generated tile.
